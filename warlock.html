@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>악마술사 전설 정수 · Diablo Immortal</title>
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+:root {
+  --bg:#08090e; --surface:#10131c; --surface2:#181c2a; --surface3:#1f2438;
+  --border:#252a3d; --accent:#c8902a; --accent2:#e8b84b; --gold:#f0d060;
+  --legendary:#c8902a; --text:#ddd8cc; --muted:#5a6080; --red:#cc3333;
+}
+body { background:var(--bg); color:var(--text); font-family:'Apple SD Gothic Neo','Noto Sans KR',-apple-system,sans-serif; font-size:14px; min-height:100vh; }
+
+/* Header */
+.header { background:linear-gradient(180deg,#1a1008,var(--surface)); border-bottom:1px solid #3a2a10; padding:14px 24px; display:flex; align-items:center; gap:16px; }
+.logo { font-size:20px; font-weight:900; color:var(--accent2); letter-spacing:1px; text-shadow:0 0 20px rgba(200,144,42,.5); }
+.logo span { color:#cc4422; }
+.logo-sub { font-size:11px; color:var(--muted); margin-top:2px; letter-spacing:2px; text-transform:uppercase; }
+.header-right { margin-left:auto; display:flex; align-items:center; gap:16px; }
+.made-by { font-size:12px; color:var(--muted); }
+.made-by span { color:var(--accent2); font-weight:700; }
+.search-input { background:var(--surface2); border:1px solid var(--border); border-radius:6px; padding:7px 12px; color:var(--text); font-size:13px; outline:none; width:190px; }
+.search-input:focus { border-color:var(--accent); }
+.search-input::placeholder { color:var(--muted); }
+
+/* Main Tabs */
+.main-tabs { background:var(--surface); border-bottom:2px solid var(--border); display:flex; padding:0 24px; }
+.main-tab { padding:12px 20px; font-size:13px; font-weight:600; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-2px; transition:all .15s; }
+.main-tab:hover { color:var(--text); }
+.main-tab.active { color:var(--accent2); border-bottom-color:var(--accent2); }
+
+/* Tab Pages */
+.tab-page { display:none; }
+.tab-page.active { display:block; }
+
+/* ===== 전설 정수 탭 ===== */
+.equip-section { background:var(--surface); border-bottom:1px solid var(--border); padding:16px 24px; }
+.equip-title { font-size:11px; color:var(--muted); letter-spacing:2px; text-transform:uppercase; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+.equip-title::before,.equip-title::after { content:''; flex:1; height:1px; background:var(--border); }
+.equip-grid { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; max-width:900px; margin:0 auto; }
+.slot-btn { width:90px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:12px 8px; cursor:pointer; transition:all .2s; text-align:center; position:relative; }
+.slot-btn:hover { border-color:var(--accent); background:var(--surface3); }
+.slot-btn.active { border-color:var(--accent2); background:linear-gradient(135deg,#2a1a05,#1a1205); box-shadow:0 0 16px rgba(200,144,42,.3); }
+.slot-icon { font-size:22px; margin-bottom:6px; }
+.slot-name { font-size:11px; color:var(--muted); font-weight:600; }
+.slot-btn.active .slot-name { color:var(--accent2); }
+.slot-count { font-size:10px; color:var(--muted); margin-top:3px; background:var(--surface3); border-radius:10px; padding:1px 6px; display:inline-block; }
+.slot-btn.active .slot-count { background:rgba(200,144,42,.2); color:var(--accent); }
+.skill-bar { background:var(--bg); border-bottom:1px solid var(--border); padding:10px 24px; display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+.skill-label { font-size:11px; color:var(--muted); margin-right:4px; letter-spacing:1px; }
+.skill-btn { background:var(--surface); border:1px solid var(--border); border-radius:4px; padding:4px 10px; font-size:11px; color:var(--muted); cursor:pointer; transition:all .15s; }
+.skill-btn:hover { color:var(--text); border-color:#444; }
+.skill-btn.active { background:rgba(200,144,42,.15); border-color:var(--accent); color:var(--accent2); }
+.content { padding:20px 24px; max-width:1100px; margin:0 auto; }
+.view-bar { display:flex; align-items:center; gap:8px; margin-bottom:16px; }
+.view-btn { background:var(--surface); border:1px solid var(--border); border-radius:4px; padding:5px 12px; font-size:11px; color:var(--muted); cursor:pointer; transition:all .15s; }
+.view-btn.active { border-color:var(--accent); color:var(--accent2); background:rgba(200,144,42,.08); }
+.result-count { font-size:12px; color:var(--muted); padding:8px 0 4px; }
+.items-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:10px; }
+.item-card { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:14px; transition:all .2s; border-left:3px solid var(--legendary); }
+.item-card:hover { background:var(--surface2); border-color:#3a2a10; box-shadow:0 4px 16px rgba(0,0,0,.4); }
+.item-card-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:8px; gap:8px; }
+.item-name { font-size:14px; font-weight:700; color:var(--gold); line-height:1.3; }
+.item-name mark { background:transparent; color:#fff; text-decoration:underline; text-decoration-color:var(--accent); }
+.item-slot-tag { font-size:10px; color:var(--muted); background:var(--surface3); border:1px solid var(--border); border-radius:4px; padding:2px 6px; white-space:nowrap; flex-shrink:0; }
+.item-skill { font-size:11px; color:var(--accent); background:rgba(200,144,42,.1); border:1px solid rgba(200,144,42,.25); border-radius:4px; padding:3px 8px; margin-bottom:8px; display:inline-block; }
+.item-desc { font-size:12.5px; color:#a8a090; line-height:1.6; }
+.item-desc mark { background:transparent; color:var(--accent2); font-style:italic; }
+.skill-group { margin-bottom:24px; }
+.skill-group-header { display:flex; align-items:center; gap:8px; margin-bottom:10px; padding:6px 12px; background:var(--surface2); border-radius:6px; border-left:3px solid var(--accent); }
+.skill-group-name { font-size:13px; font-weight:700; color:var(--accent2); }
+.skill-group-cnt { font-size:11px; color:var(--muted); }
+.empty-state { text-align:center; padding:60px 20px; color:var(--muted); }
+.empty-icon { font-size:36px; opacity:.3; margin-bottom:12px; }
+
+/* ===== 빌드 생성 탭 ===== */
+.build-layout { display:flex; gap:0; min-height:calc(100vh - 110px); }
+
+/* 왼쪽: 스킬 + 장비 패널 */
+.build-left { width:320px; flex-shrink:0; background:var(--surface); border-right:1px solid var(--border); padding:20px; display:flex; flex-direction:column; gap:20px; }
+
+.build-section-title { font-size:11px; color:var(--muted); letter-spacing:2px; text-transform:uppercase; margin-bottom:10px; padding-bottom:6px; border-bottom:1px solid var(--border); }
+
+/* 스킬 선택 */
+.skill-select-row { display:flex; flex-direction:column; gap:6px; }
+.skill-select-item { display:flex; align-items:center; gap:8px; }
+.skill-select-label { font-size:11px; color:var(--muted); width:54px; flex-shrink:0; }
+.skill-select { flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:6px; padding:6px 10px; color:var(--text); font-size:12px; outline:none; cursor:pointer; }
+.skill-select:focus { border-color:var(--accent); }
+.skill-select option { background:var(--surface2); }
+.skill-basic .skill-select { border-color:rgba(200,144,42,.4); }
+
+/* 장비 그리드 */
+.equip-build-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.equip-slot { background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:10px; cursor:pointer; transition:all .2s; text-align:center; position:relative; min-height:72px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; }
+.equip-slot:hover { border-color:var(--accent); }
+.equip-slot.has-item { border-color:rgba(200,144,42,.5); background:linear-gradient(135deg,#1a1205,#120e03); }
+.equip-slot.active-slot { border-color:var(--accent2); box-shadow:0 0 12px rgba(200,144,42,.4); }
+.equip-slot-icon { font-size:18px; }
+.equip-slot-name { font-size:10px; color:var(--muted); font-weight:600; }
+.equip-slot-item { font-size:11px; color:var(--gold); font-weight:600; line-height:1.2; text-align:center; }
+.equip-slot-skill { font-size:10px; color:var(--accent); margin-top:2px; }
+.equip-slot-clear { position:absolute; top:4px; right:4px; width:16px; height:16px; background:rgba(204,51,51,.8); border-radius:50%; font-size:10px; color:#fff; display:flex; align-items:center; justify-content:center; opacity:0; transition:opacity .15s; cursor:pointer; }
+.equip-slot:hover .equip-slot-clear { opacity:1; }
+.equip-slot-empty-text { font-size:10px; color:var(--muted); }
+
+/* 오른쪽: 정수 선택 패널 */
+.build-right { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+.build-right-header { padding:16px 20px; background:var(--surface); border-bottom:1px solid var(--border); }
+.build-right-title { font-size:13px; font-weight:700; color:var(--accent2); }
+.build-right-sub { font-size:11px; color:var(--muted); margin-top:3px; }
+.build-hint { padding:40px 20px; text-align:center; color:var(--muted); }
+.build-hint-icon { font-size:36px; opacity:.3; margin-bottom:12px; }
+
+.jewel-list { padding:16px 20px; display:flex; flex-direction:column; gap:8px; overflow-y:auto; }
+.jewel-item { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:12px 14px; cursor:pointer; transition:all .2s; border-left:3px solid var(--legendary); display:flex; flex-direction:column; gap:4px; }
+.jewel-item:hover { background:var(--surface2); border-color:var(--accent); }
+.jewel-item.selected { background:linear-gradient(135deg,#1a1205,#120e03); border-color:var(--accent2); box-shadow:0 0 10px rgba(200,144,42,.25); }
+.jewel-item-top { display:flex; align-items:center; justify-content:space-between; }
+.jewel-item-name { font-size:13px; font-weight:700; color:var(--gold); }
+.jewel-item-skill-tag { font-size:10px; color:var(--accent); background:rgba(200,144,42,.1); border:1px solid rgba(200,144,42,.2); border-radius:3px; padding:2px 6px; }
+.jewel-item-desc { font-size:12px; color:#a8a090; line-height:1.5; }
+.jewel-item-selected-badge { font-size:10px; color:var(--accent2); font-weight:700; }
+
+.no-skill-warn { padding:20px; background:rgba(204,51,51,.1); border:1px solid rgba(204,51,51,.3); border-radius:8px; margin:16px 20px; font-size:12px; color:#ff8888; text-align:center; }
+</style>
+</head>
+<body>
+
+<script type="application/json" id="rawData">{"주 장비": [{"name": "살상의 찰과상", "skill": "악마의 차원문", "desc": "악마의 차원문이 지옥새를 소환합니다. 지옥새는 날개를 펄럭여 적을 따라다니는 와류를 생성합니다."}, {"name": "할퀴는 끝", "skill": "생명력 흡수", "desc": "생명력 흡수가 플레이어의 생명력을 의식으로 속박하고, 피해를 받을 때마다 위력을 누적합니다. 의식이 완료되면 플레이어는 치유되고 공격 속도와 공격력이 증가합니다."}, {"name": "뾰족한 휴식", "skill": "악마의 차원문", "desc": "악마의 차원문이 우상족 족장을 소환하여, 주위 소환수의 공격력을 증가시키고 치유합니다."}, {"name": "새로워진 고통", "skill": "지옥불 화살", "desc": "지옥불 화살이 적들을 불태웁니다. 이 효과는 중첩됩니다."}, {"name": "기사 절단기", "skill": "영혼 탐닉자", "desc": "영혼 탐닉자가 죽음에 이르면 대신 피의 광분을 일으켜 몇 초 동안 죽음이 방지되고, 공격력과 이동 속도가 증가합니다."}, {"name": "가혹한 규율", "skill": "불타는 승천", "desc": "불타는 승천이 지옥새의 악마의 마력으로 플레이어를 강화하여, 완전한 제어 불가 효과 및 침묵 효과로부터 벗어나게 합니다. 전방으로 질주하며 경로에 있는 적들에게 피해를 주고, 질주가 끝나면 보호막이 부여됩니다."}, {"name": "시체피 서슬", "skill": "생명력 흡수", "desc": "생명력 흡수가 주 공격의 공격력을 감소시켜 그 힘을 영혼 탐닉자에게 주입합니다. 영혼 탐닉자의 주 공격 속도가 증가하고, 장착한 주 공격에 따라 추가 능력을 얻습니다."}, {"name": "충돌과 연소", "skill": "불타는 승천", "desc": "불타는 승천이 정신 집중 기술이 되고, 범위 내에서 날아다니는 악마를 조종할 수 있습니다. 악마는 아래쪽으로 바람 폭발을 방출하여 범위 내의 적들에게 피해를 줍니다."}, {"name": "피투성이 대리인", "skill": "생명력 흡수", "desc": "생명력 흡수가 영혼 탐닉자를 희생시켜 플레이어를 치유하고, 해로운 효과 및 밀쳐내기 효과를 제거합니다."}, {"name": "흐트러진 피", "skill": "고통의 채찍", "desc": "고통의 채찍이 적을 불태우면 몇 초 동안 공격 속도를 증가시킵니다. 이 효과는 중첩됩니다."}], "보조 장비": [{"name": "클라바의 가죽 벗긴 두개골", "skill": "악마의 차원문", "desc": "악마의 차원문이 멸망속박 신비교리자를 소환합니다. 지옥불 일제 사격을 방출하고 적중 시 폭발을 일으켜 피해를 주고 불태웁니다."}, {"name": "잔혹한 목적지", "skill": "한 서린 희생", "desc": "피해를 받을 때마다 한 서린 희생의 극대화 확률이 몇 초 동안 증가합니다. 이 효과는 중첩됩니다."}, {"name": "깎아낸 구멍", "skill": "악마의 맹약", "desc": "악마의 맹약이 플레이어의 생명력의 일부를 희생하여 플레이어와 소환수의 공격력과 이동 속도를 증가시키지만, 받는 피해도 증가합니다."}, {"name": "턱 없는 웃음", "skill": "지옥불 분출", "desc": "지옥불 분출이 불타는 저들에게 주는 피해가 증가합니다."}, {"name": "신성 모독의 묵상", "skill": "공간이동 타격", "desc": "공간이동 타격이 영혼 탐닉자에게 명령을 내려 차원문을 통해 도약하게 합니다. 범위 내의 적들에게 피해를 주고 꼬리로 휩쓸어 기절시킵니다."}, {"name": "철 고삐", "skill": "공간이동 타격", "desc": "공간이동 타격이 영혼 탐닉자에게 명령을 내려 대상 위치로 도약하게 합니다. 악마의 힘을 내뿜어 범위 내의 적들에게 피해를 주고, 기절시키고, 해당 적이 받는 피해를 증가시킵니다."}, {"name": "주인의 열광", "skill": "악마의 차원문", "desc": "악마의 차원문이 대상 위치에 낙인 찍힌 자를 소환합니다. 낙인 찍힌 자는 적들을 기절시킨 후 자신을 복제하고, 모두 질주 공격을 수행하며 경로에 있는 적들에게 피해를 줍니다."}, {"name": "빛 속의 그림자", "skill": "공간이동 타격", "desc": "공간이동 타격이 악마에게 차원문으로 들어가라고 명령합니다. 차원문 안에 있는 동안 플레이어가 적들에게 피해를 줄 때마다 영혼 탐닉자의 메아리가 적을 타격합니다."}, {"name": "선혈고룡", "skill": "악마의 맹약", "desc": "악마의 맹약이 플레이어와 주위 아군을 치유하여 제어 불가 및 침묵 효과를 정화하고, 짧은 시간 동안 해당 효과에 대한 면역 및 피해 감소 효과를 부여합니다."}, {"name": "더러운 전술", "skill": "미치광이 돌진", "desc": "몰락자 미치광이 중 하나가 폭발하고 사망하면 일정 확률로 영혼이 남습니다. 영혼 탐닉자가 이 영혼을 포식하여 치유되고 몇 초 동안 공격 속도가 증가합니다."}], "몸통": [{"name": "군단의 잔류물", "skill": "피의 공물", "desc": "피의 공물이 영혼 탐닉자의 생명력을 흡수하여 현재 활성화된 모든 효과가 동일하게 적용된 그림자 복제를 생성합니다."}, {"name": "어둠의 거래", "skill": "한 서린 희생", "desc": "한 서린 희생이 극대화 적중하면 플레이어의 현재 생명력의 일부를 소모하여 극대화 피해를 증가시킵니다. 1초에 한 번씩만 발동합니다."}, {"name": "키질 감싸개", "skill": "지옥무리", "desc": "지옥무리가 적의 방어구를 부숴 몇 초 동안 적이 받는 피해를 증가시킵니다. 이 효과는 중첩됩니다."}, {"name": "그들의 몸부림을 보라", "skill": "지옥불 분출", "desc": "지옥불 분출이 검을 생성하여 적들을 내리치고 지면을 조각내 범위 내의 적들에게 피해를 주고, 공중으로 띄우고, 불태웁니다."}, {"name": "이단의 긍지", "skill": "공간이동 타격", "desc": "공간이동 타격이 영혼 탐닉자가 받는 피해를 감소시키고 주는 피해는 증가시킵니다."}, {"name": "구속의 선물", "skill": "한 서린 희생", "desc": "한 서린 희생의 공격력이 증가합니다. 장착한 기술 중 희생의 힘을 소모하는 유일한 기술인 경우 희생의 힘을 부여합니다."}, {"name": "높아지는 압박", "skill": "피의 공물", "desc": "피의 공물이 영혼 탐닉자를 강화하여 극대화 확률을 증가시키고 주기적으로 치유합니다. 영혼 탐닉자가 사망한 경우 플레이어의 생명력을 일부 희생하여 즉시 다시 소환합니다."}, {"name": "자유의 재", "skill": "지옥불 분출", "desc": "지옥불 분출이 플레이어의 주위에 불길의 의식을 생성하고, 이동 속도에 따라 강도를 증가시켜 범위 내의 적들에게 피해를 주고 불태웁니다."}, {"name": "공들인 실험", "skill": "고통의 채찍", "desc": "지속 피해 효과를 받는 적들에 대해 고통의 채찍의 극대화 확률이 증가합니다."}, {"name": "완전한 파멸", "skill": "피의 공물", "desc": "피의 공물이 소환수가 공격을 적중시킨 적들에게 헌납의 증표를 찍게 합니다. 플레이어가 증표가 찍힌 적에게 공격을 적중시키면 증표가 폭발하여 추가 피해를 줍니다."}], "다리": [{"name": "넝마이빨 다리 갑옷", "skill": "포식", "desc": "영혼 탐닉자의 포식이 영혼 탐닉자를 치유하고 몇 초 동안 극대화 확률을 증가시킵니다."}, {"name": "신중한 절반", "skill": "한 서린 희생", "desc": "한 서린 희생이 정신 집중 기술이 되고 이동 중에도 시전할 수 있습니다. 시전 시 암흑 마력의 검을 생성하고 전방으로 던져 경로에 있는 적들에게 피해를 줍니다."}, {"name": "졸개 미끼", "skill": "피의 공물", "desc": "활성화된 소환수 하나당 피의 공물이 주는 피해가 증가합니다. 이 효과는 중첩됩니다."}, {"name": "갈라진 불쾌감", "skill": "고통의 채찍", "desc": "고통의 채찍이 적의 방어구를 부숴 받는 피해를 증가시킵니다. 이 효과는 중첩됩니다."}, {"name": "청구된 비탄", "skill": "폭군의 손아귀", "desc": "폭군의 손아귀가 대상 위치 내의 적들을 파쇄하여 피해를 주고, 이동 또는 공격하지 못하게 합니다."}, {"name": "장작폭풍", "skill": "한 서린 희생", "desc": "한 서린 희생이 플레이어의 생명력을 흡수하는 충전 기술이 됩니다. 암흑 마력의 검을 방출하여 피해를 주고 악성 그림자 저주를 적용합니다."}, {"name": "지옥추적자", "skill": "포식", "desc": "활성화된 포식 진화 하나당 영혼 탐닉자의 극대화 피해가 증가합니다."}, {"name": "오류의 범위", "skill": "지옥불 분출", "desc": "지옥불 분출의 범위가 증가합니다."}, {"name": "휩쓰는 불길", "skill": "지옥불 분출", "desc": "지옥불 분출이 몇 초 동안 적의 이동 속도를 감속시킵니다. 이 효과는 중첩됩니다."}, {"name": "공급과 수요", "skill": "폭군의 손아귀", "desc": "폭군의 손아귀가 플레이어의 뒤쪽에 악마의 손 한 쌍을 생성하고, 플레이어가 주 공격을 사용할 때 함께 공격하여 전방 범위에 있는 적들에게 피해를 줍니다."}], "머리": [{"name": "비웃는 불길", "skill": "영혼 탐닉자", "desc": "영혼 탐닉자가 불타는 적에게 주는 피해가 증가합니다."}, {"name": "금박돌기", "skill": "생명력 흡수", "desc": "생명력 흡수가 이동 속도도 증가시킵니다."}, {"name": "첨탑의 내장", "skill": "지옥무리", "desc": "지옥무리 사용 시 플레이어 주위에 몰려듭니다. 지옥무리는 때때로 주위 적들을 추적하여 피해를 주고 감염시킵니다."}, {"name": "악마학자의 꿈", "skill": "유황 관문", "desc": "유황 관문이 불안정한 차원문을 열고, 범위를 벗어나려 하는 적들을 그 중앙으로 순간이동시켜 피해를 주고 기절시킵니다."}, {"name": "가장 흉악한 자유", "skill": "유황 관문", "desc": "유황 관문이 들어서는 플레이어를 그림자와 융합하는 차원문을 엽니다. 융합되어 있는 동안에는 대상으로 지정되거나 공격할 수 없지만, 기술을 다시 사용하여 지정된 위치에서 차원문을 빠져나올 수 있습니다."}, {"name": "지옥재앙", "skill": "지옥무리", "desc": "지옥무리가 플레이어를 강화하여 폭발성 메뚜기로 적들을 뒤덮고, 이 효과를 두 번째 적용할 때는 적들에게 해로운 효과를 적용합니다."}, {"name": "함께하는 위험", "skill": "영혼 탐닉자", "desc": "영혼 탐닉자가 플레이어들에게 받는 피해가 감소합니다."}, {"name": "흉터 난 기억", "skill": "불타는 승천", "desc": "불타는 승천의 재사용 대기시간이 감소하고 이동한 거리에 따라 에너지를 회복합니다."}, {"name": "분할과 갈래", "skill": "유황 관문", "desc": "유황 관문 사용 시 두 개의 차원문을 각각 따로, 더 멀리 떨어진 위치에 배치할 수 있습니다."}, {"name": "지근거리 전투", "skill": "폭군의 손아귀", "desc": "폭군의 손아귀가 몇 초 동안 적들이 플레이어에게 주는 피해도 감소시킵니다."}], "어깨": [{"name": "전투무게", "skill": "영혼 탐닉자", "desc": "영혼 탐닉자의 주 공격이 적들이 플레이어의 소환수에게 받는 피해를 증가시킵니다. 이 효과는 중첩됩니다."}, {"name": "부정한 영역", "skill": "집어삼키는 어둠", "desc": "집어삼키는 어둠이 생명력을 흡수하여 플레이어를 강화합니다. 피해를 주면 대상의 위치에 암흑 마법의 파동이 방출되어 주위 모든 적에게 피해를 줍니다."}, {"name": "반복된 죄악", "skill": "영혼 탐닉자", "desc": "영혼 탐닉자의 소환 재사용 대기시간이 감소하고, 재사용 대기 중에는 소환수가 사망할 때마다 남은 재사용 대기시간이 감소합니다."}, {"name": "귀여운 손가락", "skill": "고통의 채찍", "desc": "고통의 채찍이 악마 투석기를 생성하고 범위 내의 적들을 폭격하여 피해를 주고, 해당 적이 불태우기로 받는 피해를 증가시킵니다."}, {"name": "구덩이에서 불탄 대퇴갑", "skill": "집어삼키는 어둠", "desc": "집어삼키는 어둠이 영혼 탐닉자에게 암흑 마법을 주입합니다. 영혼 탐닉자가 지면을 가로지르는 광선을 발사하여 적들에게 피해를 주고 공중으로 띄웁니다."}, {"name": "필요한 영양소", "skill": "불타는 승천", "desc": "불타는 승천의 최대 충전 횟수가 증가합니다."}, {"name": "살아 있는 무기고", "skill": "영혼 탐닉자", "desc": "영혼 탐닉자가 피해를 받으면 몇 초 동안 극대화 확률이 증가합니다. 이 효과는 중첩됩니다."}, {"name": "간절한 비극", "skill": "불타는 승천", "desc": "불타는 승천의 극대화 확률이 플레이어의 이동 속도에 따라 증가합니다. 이 효과는 중첩됩니다."}, {"name": "죽음깃털 족쇄", "skill": "악마의 맹약", "desc": "악마의 맹약의 재사용 대기시간이 감소합니다."}, {"name": "잔인한 교훈", "skill": "고통의 채찍", "desc": "고통의 채찍이 플레이어를 강화하여, 주 공격 사용 시 녹아내린 사슬을 휘두르게 합니다. 사슬은 주위 적들에게 피해를 주고, 뒤로 밀쳐내고, 불태웁니다."}]}</script>
+
+<div class="header">
+  <div>
+    <div class="logo">Diablo <span>Immortal</span></div>
+    <div class="logo-sub">악마술사 전설 아이템</div>
+  </div>
+  <div class="header-right">
+    <div class="made-by">Made by <span>거미</span></div>
+    <input class="search-input" id="searchInput" placeholder="아이템 이름 또는 기술 검색...">
+  </div>
+</div>
+
+<div class="main-tabs">
+  <div class="main-tab active" onclick="switchTab('jewel')">전설 정수</div>
+  <div class="main-tab" onclick="switchTab('build')">빌드 생성</div>
+</div>
+
+<!-- 전설 정수 탭 -->
+<div class="tab-page active" id="tab-jewel">
+  <div class="equip-section">
+    <div class="equip-title">부위 선택</div>
+    <div class="equip-grid" id="equipGrid"></div>
+  </div>
+  <div class="skill-bar" id="skillBar"><span class="skill-label">기술</span></div>
+  <div class="content">
+    <div class="view-bar">
+      <div class="view-btn active" id="viewBySlot" onclick="setView('slot')">부위별 보기</div>
+      <div class="view-btn" id="viewBySkill" onclick="setView('skill')">기술별 보기</div>
+      <div class="result-count" id="resultCount"></div>
+    </div>
+    <div id="listArea"></div>
+  </div>
+</div>
+
+<!-- 빌드 생성 탭 -->
+<div class="tab-page" id="tab-build">
+  <div class="build-layout">
+    <div class="build-left">
+
+      <!-- 스킬 선택 -->
+      <div>
+        <div class="build-section-title">스킬 선택</div>
+        <div class="skill-select-row">
+          <div class="skill-select-item skill-basic">
+            <span class="skill-select-label" style="color:var(--accent2)">기본 공격</span>
+            <select class="skill-select" id="sel-basic" onchange="onSkillChange()">
+              <option value="">-- 선택 --</option>
+            </select>
+          </div>
+          <div class="skill-select-item">
+            <span class="skill-select-label">스킬 1</span>
+            <select class="skill-select" id="sel-skill-0" onchange="onSkillChange()">
+              <option value="">-- 선택 --</option>
+            </select>
+          </div>
+          <div class="skill-select-item">
+            <span class="skill-select-label">스킬 2</span>
+            <select class="skill-select" id="sel-skill-1" onchange="onSkillChange()">
+              <option value="">-- 선택 --</option>
+            </select>
+          </div>
+          <div class="skill-select-item">
+            <span class="skill-select-label">스킬 3</span>
+            <select class="skill-select" id="sel-skill-2" onchange="onSkillChange()">
+              <option value="">-- 선택 --</option>
+            </select>
+          </div>
+          <div class="skill-select-item">
+            <span class="skill-select-label">스킬 4</span>
+            <select class="skill-select" id="sel-skill-3" onchange="onSkillChange()">
+              <option value="">-- 선택 --</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 장비 슬롯 -->
+      <div>
+        <div class="build-section-title">전설 정수 슬롯</div>
+        <div class="equip-build-grid" id="equipBuildGrid"></div>
+      </div>
+
+    </div>
+
+    <div class="build-right" id="buildRight">
+      <div class="build-hint" id="buildHint">
+        <div class="build-hint-icon">⚔️</div>
+        <div>장비 슬롯을 클릭하면<br>해당 부위의 정수 목록이 표시됩니다</div>
+      </div>
+      <div id="jewelPanel" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+        <div class="build-right-header">
+          <div class="build-right-title" id="jewelPanelTitle"></div>
+          <div class="build-right-sub" id="jewelPanelSub"></div>
+        </div>
+        <div class="jewel-list" id="jewelList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var RAW = JSON.parse(document.getElementById('rawData').textContent);
+var PART_ORDER_JEWEL = ['머리','몸통','어깨','다리','주 장비','보조 장비'];
+var PART_ICONS = {'머리':'🪖','몸통':'🛡️','어깨':'🦺','다리':'🦿','주 장비':'⚔️','보조 장비':'🗡️'};
+var BASIC_ATTACKS = ["미치광이 돌진", "지옥불 화살"];
+var ALL_SKILLS = ["고통의 채찍", "공간이동 타격", "불타는 승천", "생명력 흡수", "악마의 맹약", "악마의 차원문", "영혼 탐닉자", "유황 관문", "지옥무리", "지옥불 분출", "집어삼키는 어둠", "포식", "폭군의 손아귀", "피의 공물", "한 서린 희생"];
+var BUILD_SLOTS = [
+  {id:'머리',    label:'머리',      icon:'🪖', dataKey:'머리'},
+  {id:'몸통',    label:'몸통',      icon:'🛡️', dataKey:'몸통'},
+  {id:'어깨',    label:'어깨',      icon:'🦺', dataKey:'어깨'},
+  {id:'다리',    label:'다리',      icon:'🦿', dataKey:'다리'},
+  {id:'주무기1', label:'주 장비 1', icon:'⚔️', dataKey:'주 장비'},
+  {id:'보조1',   label:'보조 장비 1',icon:'🗡️', dataKey:'보조 장비'},
+  {id:'주무기2', label:'주 장비 2', icon:'⚔️', dataKey:'주 장비'},
+  {id:'보조2',   label:'보조 장비 2',icon:'🗡️', dataKey:'보조 장비'},
+];
+
+// 전체 아이템 플랫
+var allItems = [];
+PART_ORDER_JEWEL.forEach(function(part) {
+  (RAW[part]||[]).forEach(function(item) {
+    allItems.push({name:item.name, skill:item.skill, desc:item.desc, part:part});
+  });
+});
+
+var allSkillsSet = {};
+allItems.forEach(function(i){ allSkillsSet[i.skill] = (allSkillsSet[i.skill]||0)+1; });
+var allSkillsSorted = Object.keys(allSkillsSet).sort();
+
+// 탭 전환
+function switchTab(t) {
+  document.querySelectorAll('.tab-page').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.main-tab').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById('tab-'+t).classList.add('active');
+  var tabs = document.querySelectorAll('.main-tab');
+  if(t==='jewel') tabs[0].classList.add('active'); else tabs[1].classList.add('active');
+  if(t==='jewel') document.querySelector('.header-right .search-input').style.display='';
+  else document.querySelector('.header-right .search-input').style.display='none';
+}
+
+// ===== 전설 정수 탭 =====
+var activePart=null, activeSkill=null, searchQ='', viewMode='slot';
+
+var grid = document.getElementById('equipGrid');
+function makeSlotBtn(label, part, cnt) {
+  var btn = document.createElement('div');
+  btn.className = 'slot-btn' + (!part?' active':'');
+  btn.dataset.part = part||'';
+  btn.innerHTML = '<div class="slot-icon">'+(part ? (PART_ICONS[part]||'📦') : '🎲')+'</div><div class="slot-name">'+label+'</div><div class="slot-count">'+cnt+'</div>';
+  btn.onclick = function(){ setSlot(part); };
+  return btn;
+}
+grid.appendChild(makeSlotBtn('전체', null, allItems.length));
+PART_ORDER_JEWEL.forEach(function(part) {
+  grid.appendChild(makeSlotBtn(part, part, (RAW[part]||[]).length));
+});
+
+var sb = document.getElementById('skillBar');
+function makeSkillBtn(label, skill) {
+  var btn = document.createElement('div');
+  btn.className = 'skill-btn' + (!skill?' active':'');
+  btn.textContent = label;
+  btn.dataset.skill = skill||'';
+  btn.onclick = function(){ setSkill(skill); };
+  return btn;
+}
+sb.appendChild(makeSkillBtn('전체 기술', null));
+allSkillsSorted.forEach(function(skill) {
+  sb.appendChild(makeSkillBtn(skill+' '+allSkillsSet[skill], skill));
+});
+
+function setSlot(part) {
+  activePart=part;
+  document.querySelectorAll('.slot-btn').forEach(function(b){ b.classList.toggle('active', part ? b.dataset.part===part : b.dataset.part===''); });
+  renderJewel();
+}
+function setSkill(skill) {
+  activeSkill=skill;
+  document.querySelectorAll('.skill-btn').forEach(function(b){ b.classList.toggle('active', skill ? b.dataset.skill===skill : b.dataset.skill===''); });
+  renderJewel();
+}
+function setView(mode) {
+  viewMode=mode;
+  document.getElementById('viewBySlot').classList.toggle('active',mode==='slot');
+  document.getElementById('viewBySkill').classList.toggle('active',mode==='skill');
+  renderJewel();
+}
+var st;
+document.getElementById('searchInput').addEventListener('input',function(e){ clearTimeout(st); st=setTimeout(function(){ searchQ=e.target.value.trim().toLowerCase(); renderJewel(); },200); });
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function hl(s,q){
+  if(!q)return esc(s);
+  var re=new RegExp(q.replace(/[\^$.*+?()|\[\]{}]/g,'\\$&'),'gi');
+  return esc(s).replace(re,function(m){return '<mark>'+m+'</mark>';});
+}
+function makeCard(item){
+  return '<div class="item-card"><div class="item-card-top"><div class="item-name">'+hl(item.name,searchQ)+'</div><div class="item-slot-tag">'+esc(item.part)+'</div></div><div class="item-skill">'+hl(item.skill,searchQ)+'</div><div class="item-desc">'+hl(item.desc,searchQ)+'</div></div>';
+}
+function renderJewel(){
+  var filtered=allItems.filter(function(item){
+    if(activePart && item.part!==activePart)return false;
+    if(activeSkill && item.skill!==activeSkill)return false;
+    if(searchQ && (item.name+item.skill+item.desc).toLowerCase().indexOf(searchQ)<0)return false;
+    return true;
+  });
+  document.getElementById('resultCount').textContent=filtered.length+'개 아이템';
+  var area=document.getElementById('listArea');
+  if(!filtered.length){area.innerHTML='<div class="empty-state"><div class="empty-icon">🔍</div><div>검색 결과가 없습니다</div></div>';return;}
+  var parts=activePart?[activePart]:PART_ORDER_JEWEL;
+  if(viewMode==='slot'){
+    var groups={};PART_ORDER_JEWEL.forEach(function(p){groups[p]=[];});
+    filtered.forEach(function(i){if(groups[i.part])groups[i.part].push(i);});
+    area.innerHTML=parts.map(function(part){
+      var items=groups[part];if(!items.length)return'';
+      return'<div class="skill-group"><div class="skill-group-header"><span style="font-size:16px">'+(PART_ICONS[part]||'')+'</span><span class="skill-group-name">'+esc(part)+'</span><span class="skill-group-cnt">'+items.length+'개</span></div><div class="items-grid">'+items.map(makeCard).join('')+'</div></div>';
+    }).join('');
+  } else {
+    var bySkill={};allSkillsSorted.forEach(function(s){bySkill[s]=[];});
+    filtered.forEach(function(i){if(bySkill[i.skill])bySkill[i.skill].push(i);});
+    area.innerHTML=allSkillsSorted.map(function(skill){
+      var items=bySkill[skill];if(!items.length)return'';
+      return'<div class="skill-group"><div class="skill-group-header"><span class="skill-group-name">'+esc(skill)+'</span><span class="skill-group-cnt">'+items.length+'개</span></div><div class="items-grid">'+items.map(makeCard).join('')+'</div></div>';
+    }).join('');
+  }
+}
+renderJewel();
+
+// ===== 빌드 생성 탭 =====
+// 스킬 셀렉트 채우기
+var basicSel = document.getElementById('sel-basic');
+BASIC_ATTACKS.forEach(function(s){ var o=document.createElement('option'); o.value=s; o.textContent=s; basicSel.appendChild(o); });
+for(var si=0;si<4;si++){
+  var sel=document.getElementById('sel-skill-'+si);
+  ALL_SKILLS.forEach(function(s){ var o=document.createElement('option'); o.value=s; o.textContent=s; sel.appendChild(o); });
+}
+
+// 빌드 상태
+var buildState = {};  // slotId -> {name, skill, desc, part}
+BUILD_SLOTS.forEach(function(s){ buildState[s.id]=null; });
+var activeSlotId = null;
+
+// 장비 슬롯 그리드
+var ebg = document.getElementById('equipBuildGrid');
+BUILD_SLOTS.forEach(function(slot) {
+  var el = document.createElement('div');
+  el.className = 'equip-slot';
+  el.id = 'buildslot-'+slot.id;
+  renderSlotEl(slot.id, el);
+  ebg.appendChild(el);
+});
+ebg.onclick = function(e) {
+  var clearEl = e.target.closest('[data-clear]');
+  if(clearEl) { e.stopPropagation(); clearSlot(clearEl.dataset.clear); return; }
+  var slotEl = e.target.closest('.equip-slot');
+  if(slotEl) { var sid = slotEl.id.replace('buildslot-',''); openSlot(sid); }
+};
+
+function renderSlotEl(slotId, el) {
+  if(!el) el = document.getElementById('buildslot-'+slotId);
+  if(!el) return;
+  var slot = BUILD_SLOTS.filter(function(s){return s.id===slotId;})[0];
+  var item = buildState[slotId];
+  el.className = 'equip-slot' + (item?' has-item':'') + (activeSlotId===slotId?' active-slot':'');
+  if(item) {
+    el.innerHTML = '<div class="equip-slot-item">'+esc(item.name)+'</div><div class="equip-slot-skill">'+esc(item.skill)+'</div><div class="equip-slot-clear" data-clear="'+esc(slotId)+'">&#x2715;</div>';
+  } else {
+    el.innerHTML = '<div class="equip-slot-icon">'+slot.icon+'</div><div class="equip-slot-name">'+slot.label+'</div><div class="equip-slot-empty-text">클릭하여 선택</div>';
+  }
+}
+
+function clearSlot(slotId) {
+  buildState[slotId]=null;
+  renderSlotEl(slotId);
+  if(activeSlotId===slotId) renderJewelPanel(slotId);
+}
+
+function getSelectedSkills() {
+  var skills = [];
+  var basic = document.getElementById('sel-basic').value;
+  if(basic) skills.push(basic);
+  for(var i=0;i<4;i++){
+    var v=document.getElementById('sel-skill-'+i).value;
+    if(v && skills.indexOf(v)<0) skills.push(v);
+  }
+  return skills;
+}
+
+function onSkillChange() {
+  if(activeSlotId) renderJewelPanel(activeSlotId);
+}
+
+function openSlot(slotId) {
+  activeSlotId = slotId;
+  BUILD_SLOTS.forEach(function(s){ renderSlotEl(s.id); });
+  renderJewelPanel(slotId);
+}
+
+function renderJewelPanel(slotId) {
+  var slot = BUILD_SLOTS.filter(function(s){return s.id===slotId;})[0];
+  var skills = getSelectedSkills();
+  var hint = document.getElementById('buildHint');
+  var panel = document.getElementById('jewelPanel');
+  hint.style.display='none';
+  panel.style.display='flex';
+
+  document.getElementById('jewelPanelTitle').textContent = slot.icon+' '+slot.label+' 정수 선택';
+
+  var candidates = (RAW[slot.dataKey]||[]);
+
+  if(!skills.length) {
+    document.getElementById('jewelPanelSub').textContent = '스킬을 먼저 선택하면 관련 정수만 표시됩니다';
+    renderJewelList(candidates, slotId, null);
+    return;
+  }
+
+  var filtered = candidates.filter(function(item){ return skills.indexOf(item.skill)>=0; });
+  var rest = candidates.filter(function(item){ return skills.indexOf(item.skill)<0; });
+
+  document.getElementById('jewelPanelSub').textContent =
+    '선택한 스킬 관련 '+filtered.length+'개 · 기타 '+rest.length+'개';
+  renderJewelList(filtered, slotId, rest);
+}
+
+// 정수 목록 캐시 (인덱스 기반 접근용)
+var _jewelCache = [];
+
+function renderJewelList(items, slotId, restItems) {
+  var list = document.getElementById('jewelList');
+  var currentItem = buildState[slotId];
+  _jewelCache = [];
+
+  var html = '';
+  if(items.length) {
+    items.forEach(function(item) {
+      var idx = _jewelCache.length;
+      _jewelCache.push(item);
+      var isSel = currentItem && currentItem.name===item.name;
+      html += '<div class="jewel-item'+(isSel?' selected':'')+'" data-idx="'+idx+'" data-slot="'+esc(slotId)+'">'+
+        '<div class="jewel-item-top"><span class="jewel-item-name">'+esc(item.name)+'</span><span class="jewel-item-skill-tag">'+esc(item.skill)+'</span></div>'+
+        '<div class="jewel-item-desc">'+esc(item.desc)+'</div>'+
+        (isSel?'<div class="jewel-item-selected-badge">\u2713 장착됨</div>':'')+
+      '</div>';
+    });
+  }
+
+  if(restItems && restItems.length) {
+    html += '<div style="font-size:11px;color:var(--muted);padding:8px 0 4px;margin-top:4px;border-top:1px solid var(--border)">기타 (선택한 스킬 외)</div>';
+    restItems.forEach(function(item) {
+      var idx = _jewelCache.length;
+      _jewelCache.push(item);
+      var isSel = currentItem && currentItem.name===item.name;
+      html += '<div class="jewel-item'+(isSel?' selected':'')+'" style="opacity:.55" data-idx="'+idx+'" data-slot="'+esc(slotId)+'">'+
+        '<div class="jewel-item-top"><span class="jewel-item-name">'+esc(item.name)+'</span><span class="jewel-item-skill-tag">'+esc(item.skill)+'</span></div>'+
+        '<div class="jewel-item-desc">'+esc(item.desc)+'</div>'+
+        (isSel?'<div class="jewel-item-selected-badge">\u2713 장착됨</div>':'')+
+      '</div>';
+    });
+  }
+
+  if(!html) html='<div class="empty-state"><div class="empty-icon">\uD83D\uDD0D</div><div>해당 부위 정수가 없습니다</div></div>';
+  list.innerHTML = html;
+
+  // 이벤트 위임으로 클릭 처리
+  list.onclick = function(e) {
+    var el = e.target.closest('.jewel-item');
+    if(!el) return;
+    var idx = parseInt(el.dataset.idx);
+    var sid = el.dataset.slot;
+    if(isNaN(idx) || !sid) return;
+    selectJewel(sid, _jewelCache[idx]);
+  };
+}
+
+function selectJewel(slotId, item) {
+  if(buildState[slotId] && buildState[slotId].name===item.name) {
+    buildState[slotId]=null;
+  } else {
+    buildState[slotId]=item;
+  }
+  renderSlotEl(slotId);
+  renderJewelPanel(slotId);
+}
+</script>
+</body>
+</html>

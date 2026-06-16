@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>디아블로 이모탈 패치노트 KR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0a0a0c;
+      --bg2:       #111116;
+      --bg3:       #18181f;
+      --border:    #2a2a35;
+      --blood:     #b91c1c;
+      --blood-dim: #7f1d1d;
+      --gold:      #c9a84c;
+      --gold-dim:  #78601e;
+      --text:      #d4cfc8;
+      --text-muted:#7a746e;
+      --text-head: #f0ebe3;
+      --ember:     #e85d04;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      line-height: 1.7;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10,10,12,0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 28px;
+      height: 28px;
+      fill: var(--blood);
+    }
+
+    .logo-text {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-head);
+      letter-spacing: 0.03em;
+    }
+
+    .logo-text span { color: var(--blood); }
+
+    .header-link {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 4px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .header-link:hover { color: var(--gold); border-color: var(--gold-dim); }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 5rem 2rem 4rem;
+      text-align: center;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 50% 0%, rgba(185,28,28,0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 30% at 50% 100%, rgba(201,168,76,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--blood);
+      margin-bottom: 1rem;
+      font-weight: 500;
+    }
+
+    .hero h1 {
+      font-family: 'Noto Serif KR', serif;
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      font-weight: 700;
+      color: var(--text-head);
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--gold);
+    }
+
+    .hero-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    /* ── DIVIDER ── */
+    .rune-divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0 2rem;
+      max-width: 860px;
+      margin: 0 auto 2.5rem;
+    }
+    .rune-divider::before, .rune-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--border));
+    }
+    .rune-divider::after {
+      background: linear-gradient(to left, transparent, var(--border));
+    }
+    .rune-divider span {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* ── LAYOUT ── */
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 2rem 6rem;
+    }
+
+    /* ── PATCH CARD ── */
+    .patch-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .patch-card:hover { border-color: var(--blood-dim); }
+
+    .patch-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.4rem 1.6rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .patch-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .patch-version {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      color: var(--blood);
+      background: rgba(185,28,28,0.12);
+      border: 1px solid var(--blood-dim);
+      padding: 2px 8px;
+      border-radius: 3px;
+      text-transform: uppercase;
+    }
+
+    .patch-date {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .patch-title {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-head);
+      margin-bottom: 0.3rem;
+    }
+
+    .patch-summary {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .patch-toggle {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      transition: background 0.2s, color 0.2s;
+      margin-top: 2px;
+    }
+    .patch-card.open .patch-toggle {
+      background: var(--blood-dim);
+      color: #fff;
+      border-color: var(--blood);
+    }
+
+    /* ── PATCH BODY ── */
+    .patch-body {
+      display: none;
+      border-top: 1px solid var(--border);
+      padding: 1.6rem;
+      background: var(--bg3);
+    }
+    .patch-card.open .patch-body { display: block; }
+
+    .official-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--gold);
+      text-decoration: none;
+      border: 1px solid var(--gold-dim);
+      padding: 5px 12px;
+      border-radius: 4px;
+      margin-bottom: 1.4rem;
+      transition: background 0.2s;
+    }
+    .official-link:hover { background: rgba(201,168,76,0.08); }
+
+    /* ── MARKDOWN RENDERED CONTENT ── */
+    .patch-content h2 {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--gold);
+      border-bottom: 1px solid var(--gold-dim);
+      padding-bottom: 0.3rem;
+      margin: 1.4rem 0 0.7rem;
+    }
+    .patch-content h2:first-child { margin-top: 0; }
+
+    .patch-content h3 {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-head);
+      margin: 1rem 0 0.4rem;
+    }
+
+    .patch-content ul {
+      list-style: none;
+      padding-left: 0;
+    }
+    .patch-content li {
+      font-size: 0.85rem;
+      padding: 0.25rem 0 0.25rem 1.1rem;
+      position: relative;
+      color: var(--text);
+    }
+    .patch-content li::before {
+      content: '▸';
+      position: absolute;
+      left: 0;
+      color: var(--blood);
+      font-size: 0.7rem;
+      top: 0.32rem;
+    }
+
+    .patch-content strong {
+      color: var(--text-head);
+      font-weight: 700;
+    }
+
+    .patch-content p {
+      font-size: 0.85rem;
+      margin-bottom: 0.5rem;
+    }
+
+    /* ── EMPTY ── */
+    .empty {
+      text-align: center;
+      padding: 5rem 2rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.9;
+    }
+    footer a { color: var(--text-muted); text-decoration: underline; }
+
+    /* ── LOADING ── */
+    .loading {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+    .loading::after {
+      content: '';
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--border);
+      border-top-color: var(--blood);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      vertical-align: middle;
+      margin-left: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .patch-header { padding: 1.2rem; }
+      .patch-body { padding: 1.2rem; }
+      .hero { padding: 3.5rem 1.2rem 3rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <a class="logo" href="#">
+    <svg class="logo-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 2L3 7v10l9 5 9-5V7L12 2zm0 2.18L19 8.1v7.8l-7 3.9-7-3.9V8.1L12 4.18z"/>
+      <path d="M12 7l-4 2.2v4.6L12 16l4-2.2V9.2L12 7z" opacity=".7"/>
+    </svg>
+    <span class="logo-text">디아블로 이모탈 <span>패치노트 KR</span></span>
+  </a>
+  <a class="header-link" href="https://news.blizzard.com/ko-kr/diablo-immortal" target="_blank" rel="noopener">
+    ↗ 블리자드 공식
+  </a>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <p class="hero-eyebrow">Diablo Immortal · Patch Notes</p>
+  <h1>패치노트 <em>한국어</em> 번역</h1>
+  <p class="hero-desc">공식 패치노트를 빠르게 한국어로 번역하여 제공합니다.</p>
+</section>
+
+<!-- MAIN -->
+<main class="container">
+  <div class="rune-divider"><span>최신 패치</span></div>
+  <div id="patch-list">
+    <div class="loading">패치노트 불러오는 중</div>
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <p>본 사이트는 팬이 운영하는 비공식 번역 사이트입니다.</p>
+  <p>공식 정보는 <a href="https://news.blizzard.com/ko-kr/diablo-immortal" target="_blank">블리자드 공식 사이트</a>를 참고하세요.</p>
+  <p style="margin-top:0.6rem; color:#4a4a55;">© Blizzard Entertainment, Inc. All rights reserved.</p>
+</footer>
+
+<script>
+  // ── Simple Markdown parser (subset) ──
+  function parseMarkdown(md) {
+    if (!md) return '';
+    const lines = md.split('\n');
+    let html = '';
+    let inList = false;
+
+    for (let raw of lines) {
+      const line = raw.trimEnd();
+
+      if (line.startsWith('## ')) {
+        if (inList) { html += '</ul>'; inList = false; }
+        html += `<h2>${esc(line.slice(3))}</h2>`;
+      } else if (line.startsWith('### ')) {
+        if (inList) { html += '</ul>'; inList = false; }
+        html += `<h3>${esc(line.slice(4))}</h3>`;
+      } else if (line.startsWith('- ')) {
+        if (!inList) { html += '<ul>'; inList = true; }
+        html += `<li>${inline(line.slice(2))}</li>`;
+      } else if (line === '') {
+        if (inList) { html += '</ul>'; inList = false; }
+      } else {
+        if (inList) { html += '</ul>'; inList = false; }
+        html += `<p>${inline(line)}</p>`;
+      }
+    }
+    if (inList) html += '</ul>';
+    return html;
+  }
+
+  function esc(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function inline(s) {
+    return esc(s)
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.+?)\*/g, '<em>$1</em>');
+  }
+
+  // ── Render patch cards ──
+  function renderPatches(patches) {
+    const list = document.getElementById('patch-list');
+
+    if (!patches || patches.length === 0) {
+      list.innerHTML = '<div class="empty">등록된 패치노트가 없습니다.</div>';
+      return;
+    }
+
+    list.innerHTML = patches.map((p, i) => `
+      <div class="patch-card ${i === 0 ? 'open' : ''}" id="card-${p.id}">
+        <div class="patch-header" onclick="toggleCard('card-${p.id}')">
+          <div>
+            <div class="patch-meta">
+              <span class="patch-version">v${p.version}</span>
+              <span class="patch-date">${formatDate(p.date)}</span>
+            </div>
+            <div class="patch-title">${esc(p.title)}</div>
+            <div class="patch-summary">${esc(p.summary)}</div>
+          </div>
+          <div class="patch-toggle">${i === 0 ? '▲' : '▼'}</div>
+        </div>
+        <div class="patch-body">
+          <a class="official-link" href="${p.officialUrl}" target="_blank" rel="noopener">
+            ↗ 공식 원문 패치노트 보기
+          </a>
+          <div class="patch-content">${parseMarkdown(p.content)}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function toggleCard(id) {
+    const card = document.getElementById(id);
+    const toggle = card.querySelector('.patch-toggle');
+    const isOpen = card.classList.toggle('open');
+    toggle.textContent = isOpen ? '▲' : '▼';
+  }
+
+  function formatDate(dateStr) {
+    const d = new Date(dateStr);
+    return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`;
+  }
+
+  // ── Load JSON ──
+  async function loadPatches() {
+    try {
+      const res = await fetch('patchnotes.json?t=' + Date.now());
+      if (!res.ok) throw new Error('fetch failed');
+      const data = await res.json();
+      renderPatches(data);
+    } catch (e) {
+      document.getElementById('patch-list').innerHTML =
+        '<div class="empty">패치노트를 불러올 수 없습니다.<br>잠시 후 다시 시도해 주세요.</div>';
+    }
+  }
+
+  loadPatches();
+</script>
+</body>
+</html>

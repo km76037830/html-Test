@@ -234,11 +234,12 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 0.
 .calc-inputs { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 .calc-field { display: flex; flex-direction: column; gap: 4px; }
 .calc-label { font-weight: 700; font-size: 0.92rem; }
-.calc-field input {
+.calc-field input, .calc-field select {
   font: inherit; font-size: 1.15rem; font-weight: 700; padding: 10px 12px; border-radius: 10px;
   background: #16263f; color: #dbe8ff; border: 2px solid #3d6bb3; width: 100%;
 }
-.calc-field input:focus { outline: none; border-color: #79a8f2; }
+.calc-field input:focus, .calc-field select:focus { outline: none; border-color: #79a8f2; }
+.calc-field select { cursor: pointer; }
 .calc-hint { color: var(--muted); font-size: 0.78rem; }
 .calc-actions { margin-top: 10px; }
 .calc-actions .btn { padding: 6px 12px; font-size: 0.85rem; cursor: pointer; font-family: inherit; }

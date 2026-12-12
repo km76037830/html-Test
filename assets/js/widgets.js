@@ -17,31 +17,42 @@ const EXP = {
   battlePassDiv: 180,
   // C8:C17  서버 레벨 대비 2레벨 단위 경험치 보상률
   rates: [0.8, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0.05, 0.05, 0.01],
-  defaults: { server: 1680, gathering: 8, shadowWar: 4, battlePass: 0 },
+  // 목표 레벨 선택지 — 서버 레벨은 (목표 레벨 - 20) 으로 자동 설정됩니다. 새 레벨은 여기에 추가하세요.
+  targets: [1700, 1800, 1900, 2000],
+  gap: 20,
+  defaults: { target: 1700, gathering: 8, shadowWar: 4, battlePass: 0 },
 };
 
 WIDGETS["exp-calc"] = function (root) {
-  const KEY = "exp-calc-inputs";
+  const KEY = "exp-calc-inputs-v2";
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
   const v = { ...EXP.defaults, ...saved };
+  if (!EXP.targets.includes(Number(v.target))) v.target = EXP.defaults.target;
 
   const n0 = (x) => Math.round(x).toLocaleString("ko-KR");
   const pct = (r) => `${Math.round(r * 100)}%`;
-  const field = (id, label, hint, value, step = 1) => `
+  const field = (id, label, hint, value) => `
     <label class="calc-field">
       <span class="calc-label">${label}</span>
-      <input type="number" inputmode="numeric" min="0" step="${step}" data-k="${id}" value="${value}">
-      <span class="calc-hint">${hint}</span>
+      <input type="number" inputmode="numeric" min="0" step="1" data-k="${id}" value="${value}">
+      ${hint ? `<span class="calc-hint">${hint}</span>` : ""}
+    </label>`;
+  const select = (id, label, options, value) => `
+    <label class="calc-field">
+      <span class="calc-label">${label}</span>
+      <select data-k="${id}">
+        ${options.map((o) => `<option value="${o}"${Number(o) === Number(value) ? " selected" : ""}>${o}</option>`).join("")}
+      </select>
     </label>`;
 
   root.innerHTML = `
     <div class="calc">
       <div class="calc-inputs">
-        ${field("server", "서버 레벨", "시트 C3", v.server)}
-        ${field("gathering", "집합 보상 (회)", `1회 ${n0(EXP.gathering)} · 시트 K7`, v.gathering)}
-        ${field("shadowWar", "그림자 전쟁 (회)", `1회 ${n0(EXP.shadowWar)} · 시트 K8`, v.shadowWar)}
-        ${field("battlePass", "배틀 패스", `입력값 ÷ ${EXP.battlePassDiv} × ${n0(EXP.battlePass)} · 시트 K9`, v.battlePass)}
+        ${select("target", "목표 레벨", EXP.targets, v.target)}
+        ${field("gathering", "집합 보상 (회)", `1회 ${n0(EXP.gathering)}`, v.gathering)}
+        ${field("shadowWar", "그림자 전쟁 (회)", `1회 ${n0(EXP.shadowWar)}`, v.shadowWar)}
+        ${field("battlePass", "배틀 패스", "", v.battlePass)}
       </div>
       <div class="calc-actions"><button type="button" class="btn" data-reset>기본값으로</button></div>
       <div class="calc-out"></div>
@@ -54,9 +65,10 @@ WIDGETS["exp-calc"] = function (root) {
   };
 
   function draw() {
-    const s = Math.floor(read("server"));
+    const t = Math.floor(read("target"));
+    const s = t - EXP.gap; // 서버 레벨 = 목표 레벨 - 20
     const g = read("gathering"), w = read("shadowWar"), b = read("battlePass");
-    try { localStorage.setItem(KEY, JSON.stringify({ server: s, gathering: g, shadowWar: w, battlePass: b })); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify({ target: t, gathering: g, shadowWar: w, battlePass: b })); } catch (e) {}
 
     const bands = EXP.rates.map((r, i) => {
       const lo = s + i * 2 + 1;
@@ -76,9 +88,9 @@ WIDGETS["exp-calc"] = function (root) {
 
     out.innerHTML = `
       <div class="calc-summary">
-        <div><span>목표 레벨</span><strong>${s + 20}</strong></div>
+        <div><span>서버 레벨 (목표 레벨 − ${EXP.gap})</span><strong>${s}</strong></div>
         <div><span>주간 콘텐츠 경험치</span><strong>${n0(weekly)}</strong></div>
-        <div><span>${s + 1}~${s + 20} 전체 필요 경험치</span><strong>${n0(total20)}</strong></div>
+        <div><span>${s + 1}~${t} 전체 필요 경험치</span><strong>${n0(total20)}</strong></div>
       </div>
 
       <h3>레벨 구간별 필요 경험치</h3>
@@ -111,6 +123,7 @@ WIDGETS["exp-calc"] = function (root) {
   }
 
   root.addEventListener("input", draw);
+  root.addEventListener("change", draw);
   root.querySelector("[data-reset]").addEventListener("click", () => {
     Object.entries(EXP.defaults).forEach(([k, val]) => (root.querySelector(`[data-k="${k}"]`).value = val));
     draw();

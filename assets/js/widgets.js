@@ -18,9 +18,9 @@ const EXP = {
   // C8:C17  서버 레벨 대비 2레벨 단위 경험치 보상률
   rates: [0.8, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0.05, 0.05, 0.01],
   // 목표 레벨 선택지 — 서버 레벨은 (목표 레벨 - 20) 으로 자동 설정됩니다. 새 레벨은 여기에 추가하세요.
-  targets: [1700, 1800, 1900, 2000],
+  targets: [1800, 1900, 2000],
   gap: 20,
-  defaults: { target: 1700, gathering: 8, shadowWar: 4, battlePass: 0 },
+  defaults: { target: 1800, gathering: 8, shadowWar: 4, battlePass: 0 },
 };
 
 WIDGETS["exp-calc"] = function (root) {

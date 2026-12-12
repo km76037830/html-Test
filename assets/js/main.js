@@ -7,7 +7,7 @@
 const SITE = {
   name: "폭풍",
   suffix: "아카이브",
-  footer: "정보 공유용 비공식 팬 사이트",
+  footer: "정보 공유용 By 거미",
 };
 
 // href 는 사이트 최상위 폴더 기준 경로입니다.
@@ -17,6 +17,7 @@ const SECTIONS = [
     id: "clan",
     href: "clan/index.html",
     label: "폭풍 클랜",
+    disabled: true, // 준비중: true 면 메뉴·홈 카드가 막히고 clan/ 페이지는 "준비중" 안내만 보입니다. 열 때 false 로.
     sub: [
       { href: "clan/index.html", label: "클랜 홈" },
       { href: "clan/notice.html", label: "공지" },
@@ -52,8 +53,10 @@ function renderLayout() {
       <a class="brand" href="${url("index.html")}"><span>${SITE.name}</span> ${SITE.suffix}</a>
       <button class="nav-toggle" aria-label="메뉴 열기">☰</button>
       <nav class="nav">
-        ${SECTIONS.map(
-          (s) => `<a href="${url(s.href)}" class="${s.id === sectionId ? "active" : ""}">${s.label}</a>`
+        ${SECTIONS.map((s) =>
+          s.disabled
+            ? `<span class="disabled" title="준비중">${s.label} (준비중)</span>`
+            : `<a href="${url(s.href)}" class="${s.id === sectionId ? "active" : ""}">${s.label}</a>`
         ).join("")}
       </nav>
     </div>`;
@@ -61,8 +64,25 @@ function renderLayout() {
     header.querySelector(".nav").classList.toggle("open");
   });
 
+  // 준비중인 섹션 처리: 그 섹션 페이지는 안내만 보이고, 다른 페이지의 바로가기 카드는 막습니다.
+  if (section && section.disabled) {
+    const main = document.querySelector("main");
+    if (main) main.innerHTML = `
+      <h1>${section.label}</h1>
+      <p class="lead">준비중입니다. 조금만 기다려 주세요.</p>
+      <p><a href="${url("index.html")}">← 홈으로</a></p>`;
+  }
+  SECTIONS.filter((s) => s.disabled).forEach((s) => {
+    document.querySelectorAll(`[data-section-link="${s.id}"]`).forEach((a) => {
+      a.removeAttribute("href");
+      a.classList.add("disabled");
+      a.querySelector("h3")?.insertAdjacentText("beforeend", " (준비중)");
+    });
+    document.querySelectorAll(`[data-hide-if-disabled="${s.id}"]`).forEach((el) => (el.hidden = true));
+  });
+
   const blocks = [header];
-  if (section && section.sub) {
+  if (section && section.sub && !section.disabled) {
     const sub = document.createElement("div");
     sub.className = "subnav";
     sub.innerHTML = `<div class="container">${section.sub

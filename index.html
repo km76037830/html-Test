@@ -20,7 +20,7 @@
 
     <h2>둘러보기</h2>
     <div class="grid section-cards">
-      <a class="card" href="clan/index.html">
+      <a class="card" href="clan/index.html" data-section-link="clan">
         <div class="icon">⚔️</div>
         <h3>폭풍 클랜</h3>
         <p>클랜 공지, 일정, 가이드, 규칙</p>
@@ -46,7 +46,7 @@
         <h2>새 팁</h2>
         <div id="recent-tips"></div>
       </section>
-      <section>
+      <section data-hide-if-disabled="clan">
         <h2>클랜 공지</h2>
         <div id="recent-notices" class="notice-list"></div>
       </section>

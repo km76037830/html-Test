@@ -223,3 +223,8 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 0.
 .md .table-wrap { margin: 12px 0; }
 .md table { font-size: 0.92rem; }
 .md td, .md th { vertical-align: top; }
+
+/* ===== 준비중 메뉴·카드 ===== */
+.nav .disabled { color: var(--muted); opacity: 0.5; padding: 8px 12px; font-weight: 600; cursor: not-allowed; }
+.card.disabled { opacity: 0.5; cursor: not-allowed; }
+.card.disabled:hover { border-color: var(--border); }

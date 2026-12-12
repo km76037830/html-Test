@@ -34,7 +34,7 @@ clan-site/
 |---|---|
 | 클랜 공지 올리기 | `data/notices.js` |
 | 팁 올리기 | `data/tips.js` |
-| 패치노트 요약 올리기 | `data/patches.js` |
+| 패치노트 요약 올리기 | `patch/notes/`에 md 파일 추가 → `data/patches.js`에 항목 추가 (`file`에 파일 이름) |
 | 클랜 일정·가이드·규칙 | `clan/` 안의 해당 html |
 | 사이트 이름 / 메뉴 | `assets/js/main.js` 의 `SITE`, `SECTIONS` |
 | 색상 | `assets/css/style.css` 맨 위 `--accent` 등 |

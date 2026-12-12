@@ -116,16 +116,20 @@ function renderNotices(el, { limit, showBody = true } = {}) {
 }
 
 /* ---------- 팁과 노하우 (data/tips.js → TIPS) ---------- */
+const tipViewUrl = (t) => url(`tips/view.html?id=${encodeURIComponent(t.id)}`);
+const tipTags = (t) => (t.category ? `<span class="tag">${escapeHtml(t.category)}</span>` : "");
+
 function tipCard(t) {
   return `
     <article class="notice" id="${escapeHtml(t.id || "")}">
       <div class="notice-head">
-        ${t.category ? `<span class="tag">${escapeHtml(t.category)}</span>` : ""}
+        ${tipTags(t)}
         <span class="notice-title">${escapeHtml(t.title)}</span>
         <span class="notice-date">${escapeHtml(t.date)}</span>
       </div>
       ${t.summary ? `<div class="notice-body">${escapeHtml(t.summary)}</div>` : ""}
       ${t.body ? `<details><summary>자세히 보기</summary><div class="notice-body">${escapeHtml(t.body)}</div></details>` : ""}
+      ${t.file ? `<div class="patch-links"><a class="btn primary" href="${tipViewUrl(t)}">자세히 보기 →</a></div>` : ""}
       ${t.author ? `<div class="meta">작성: ${escapeHtml(t.author)}</div>` : ""}
     </article>`;
 }
@@ -136,7 +140,10 @@ function renderTips(el, { limit, withFilter = false } = {}) {
   if (!all.length) return (el.innerHTML = emptyMsg("아직 등록된 팁이 없습니다."));
 
   if (limit) {
-    el.innerHTML = all.slice(0, limit).map(compactItem("tips/index.html", (t) => t.category)).join("");
+    el.innerHTML = all
+      .slice(0, limit)
+      .map(compactItem("tips/index.html", (t) => t.category, "id", (t) => (t.file ? tipViewUrl(t) : null)))
+      .join("");
     return;
   }
 
@@ -201,29 +208,29 @@ function renderPatches(el, { limit } = {}) {
   el.innerHTML = all.map(patchCard).join("");
 }
 
-/* ---------- 패치노트 상세: patch/notes/*.md 를 읽어서 표시 ---------- */
-async function renderPatchView(el) {
+/* ---------- 상세 보기: 섹션폴더/notes/*.md 를 읽어서 표시 (패치노트, 팁 공용) ---------- */
+async function renderDocView(el, { items, folder, idOf, tagsOf }) {
   if (!el) return;
   const id = new URLSearchParams(location.search).get("id");
-  const p = (window.PATCHES || []).find((x) => patchId(x) === id);
+  const p = (items || []).find((x) => idOf(x) === id);
   if (!p || !p.file) {
-    el.innerHTML = emptyMsg(`해당 패치노트를 찾을 수 없습니다. <a href="${url("patch/index.html")}">목록으로</a>`);
+    el.innerHTML = emptyMsg(`해당 글을 찾을 수 없습니다. <a href="${url(folder + "index.html")}">목록으로</a>`);
     return;
   }
   document.title = `${p.title} | ${SITE.name} ${SITE.suffix}`;
   try {
-    const res = await fetch(url("patch/" + p.file));
+    const res = await fetch(url(folder + p.file));
     if (!res.ok) throw new Error(res.status);
     const md = await res.text();
     el.innerHTML = `
-      <div class="notice-head view-meta">${patchTags(p)}<span class="notice-date">${escapeHtml(p.date)}</span></div>
+      <div class="notice-head view-meta">${tagsOf(p)}<span class="notice-date">${escapeHtml(p.date)}</span></div>
       <div class="md">${mdToHtml(md)}</div>`;
     if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
   } catch (e) {
     el.innerHTML = emptyMsg(
       location.protocol === "file:"
         ? "PC에서 파일을 직접 열면 상세 내용이 보이지 않습니다. 사이트 주소(github.io)에서 확인해 주세요."
-        : "패치노트 파일을 불러오지 못했습니다. 파일 이름(file)을 확인해 주세요."
+        : "파일을 불러오지 못했습니다. data 파일의 file 이름을 확인해 주세요."
     );
   }
 }
@@ -365,7 +372,8 @@ document.addEventListener("DOMContentLoaded", () => {
   renderTips($("all-tips"), { withFilter: true });
   renderPatches($("recent-patches"), { limit: 3 });
   renderPatches($("all-patches"));
-  renderPatchView($("patch-view"));
+  renderDocView($("patch-view"), { items: window.PATCHES, folder: "patch/", idOf: patchId, tagsOf: patchTags });
+  renderDocView($("tip-view"), { items: window.TIPS, folder: "tips/", idOf: (t) => t.id, tagsOf: tipTags });
   highlightToday();
 
   // 해시(#id)로 들어오면 해당 항목으로 스크롤하고 펼치기

@@ -245,6 +245,11 @@ async function renderDocView(el, { items, folder, idOf, tagsOf }) {
     el.innerHTML = `
       <div class="notice-head view-meta">${tagsOf(p)}<span class="notice-date">${escapeHtml(p.date)}</span></div>
       <div class="md">${mdToHtml(md)}</div>`;
+    el.querySelectorAll("[data-widget]").forEach((w) => {
+      const fn = (window.WIDGETS || {})[w.dataset.widget];
+      if (fn) fn(w);
+      else w.innerHTML = emptyMsg("계산기를 불러오지 못했습니다.");
+    });
     if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
   } catch (e) {
     el.innerHTML = emptyMsg(
@@ -298,6 +303,12 @@ function mdToHtml(src) {
       i++; continue;
     }
     if (isHr(line)) { out.push("<hr>"); i++; continue; }
+
+    // {{widget:이름}} → assets/js/widgets.js 의 계산기 위젯 자리
+    if ((m = line.match(/^\s*\{\{widget:([a-z0-9-]+)\}\}\s*$/))) {
+      out.push(`<div class="widget" data-widget="${m[1]}"></div>`);
+      i++; continue;
+    }
 
     if (/^\s*>/.test(line)) {
       const buf = [];
